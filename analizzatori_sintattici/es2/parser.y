@@ -1,6 +1,8 @@
 %{
 #include <stdio.h> 
-#include "lex.yy.c"
+
+int yylex(void);
+int yyparse(void);
 void yyerror(const char *str) { 
     fprintf(stderr,"errore: %s\n",str);
 }

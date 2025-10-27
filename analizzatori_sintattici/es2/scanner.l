@@ -1,6 +1,6 @@
 %{
-#include "parser.tab.h"
 #include <stdio.h>
+#include "parser.tab.h"
 %}
 %%
 [ \t]    {}
