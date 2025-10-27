@@ -69,25 +69,26 @@
 /* First part of user prologue.  */
 #line 1 "parser.y"
 
-// PROLOGO
+/* PROLOGO */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 extern int yylex();
+extern int yyparse();
 void yyerror(const char *s);
 
 typedef struct Node {
     char* label;
-    struct Node* left;
-    struct Node* right;
+    struct Node* sibling;
+    struct Node* child;
 } Node;
 
-Node* createNode(const char* label, Node* left, Node* right);
+Node* createNode(const char* label, Node* sibling, Node* child);
 void printTree(Node* node, int indent);
 Node* root = NULL;
 
-#line 91 "parser.tab.c"
+#line 92 "parser.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -132,8 +133,8 @@ enum yysymbol_kind_t
   YYSYMBOL_14_ = 14,                       /* '/'  */
   YYSYMBOL_15_ = 15,                       /* '('  */
   YYSYMBOL_16_ = 16,                       /* ')'  */
-  YYSYMBOL_17_ = 17,                       /* '}'  */
-  YYSYMBOL_18_ = 18,                       /* '{'  */
+  YYSYMBOL_17_ = 17,                       /* '{'  */
+  YYSYMBOL_18_ = 18,                       /* '}'  */
   YYSYMBOL_YYACCEPT = 19,                  /* $accept  */
   YYSYMBOL_input = 20,                     /* input  */
   YYSYMBOL_stmt = 21,                      /* stmt  */
@@ -470,7 +471,7 @@ union yyalloc
 /* YYFINAL -- State number of the termination state.  */
 #define YYFINAL  2
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   54
+#define YYLAST   59
 
 /* YYNTOKENS -- Number of terminals.  */
 #define YYNTOKENS  19
@@ -508,7 +509,7 @@ static const yytype_int8 yytranslate[] =
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-       2,     2,     2,    18,     2,    17,     2,     2,     2,     2,
+       2,     2,     2,    17,     2,    18,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
@@ -527,11 +528,11 @@ static const yytype_int8 yytranslate[] =
 
 #if YYDEBUG
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
-static const yytype_int8 yyrline[] =
+static const yytype_uint8 yyrline[] =
 {
-       0,    45,    45,    46,    57,    58,    59,    60,    61,    65,
-      69,    73,    75,    80,    85,    96,    97,    98,    99,   100,
-     101,   102
+       0,    46,    46,    47,    61,    62,    63,    64,    65,    69,
+      79,    88,    93,   107,   115,   124,   129,   130,   136,   142,
+     148,   154
 };
 #endif
 
@@ -549,7 +550,7 @@ static const char *const yytname[] =
 {
   "\"end of file\"", "error", "\"invalid token\"", "ID", "NUM", "IF",
   "ELSE", "WHILE", "EQ", "PLUS_EQ", "';'", "'+'", "'-'", "'*'", "'/'",
-  "'('", "')'", "'}'", "'{'", "$accept", "input", "stmt", "assign", "incr",
+  "'('", "')'", "'{'", "'}'", "$accept", "input", "stmt", "assign", "incr",
   "ifstmt", "whilestmt", "block", "expr", YY_NULLPTR
 };
 
@@ -574,11 +575,11 @@ yysymbol_name (yysymbol_kind_t yysymbol)
    STATE-NUM.  */
 static const yytype_int8 yypact[] =
 {
-     -15,     4,   -15,    -3,   -12,    -2,   -15,   -15,    10,    26,
-     -15,   -15,   -15,    23,    23,    23,    23,     7,   -15,   -15,
-     -15,   -15,    23,    40,    40,    19,    28,   -15,    34,    23,
-      23,    23,    23,    16,    16,   -15,    40,    40,    40,    40,
-      37,   -15,    16,   -15
+     -15,     4,   -15,    -3,   -12,    -2,   -15,   -15,    12,    13,
+     -15,   -15,   -15,    16,    16,    16,    16,     7,   -15,   -15,
+     -15,   -15,    16,    24,    24,    31,    37,   -15,    43,    16,
+      16,    16,    16,    23,    23,   -15,    24,    24,    24,    24,
+      21,   -15,    23,   -15
 };
 
 /* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
@@ -596,7 +597,7 @@ static const yytype_int8 yydefact[] =
 /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int8 yypgoto[] =
 {
-     -15,    43,    -5,   -15,   -15,   -15,   -15,   -15,   -14
+     -15,    28,    -1,   -15,   -15,   -15,   -15,   -15,   -14
 };
 
 /* YYDEFGOTO[NTERM-NUM].  */
@@ -611,30 +612,30 @@ static const yytype_int8 yydefgoto[] =
 static const yytype_int8 yytable[] =
 {
       24,    25,    26,    15,     2,    13,    14,     3,    28,     4,
-       3,     5,     4,    16,     5,    36,    37,    38,    39,     3,
-      18,     4,     6,     5,    27,     6,    20,    21,    40,    41,
-      29,    30,    31,    32,     6,    33,    19,    43,    22,    29,
-      30,    31,    32,    42,    34,    29,    30,    31,    32,    17,
-      35,    29,    30,    31,    32
+       3,     5,     4,    16,     5,    36,    37,    38,    39,    20,
+      21,     6,    18,    19,     6,    27,     3,    42,     4,     0,
+       5,    22,    40,    41,    17,    29,    30,    31,    32,     0,
+       6,    43,    29,    30,    31,    32,     0,    33,    29,    30,
+      31,    32,     0,    34,    29,    30,    31,    32,     0,    35
 };
 
 static const yytype_int8 yycheck[] =
 {
       14,    15,    16,    15,     0,     8,     9,     3,    22,     5,
        3,     7,     5,    15,     7,    29,    30,    31,    32,     3,
-      10,     5,    18,     7,    17,    18,     3,     4,    33,    34,
-      11,    12,    13,    14,    18,    16,    10,    42,    15,    11,
-      12,    13,    14,     6,    16,    11,    12,    13,    14,     6,
-      16,    11,    12,    13,    14
+       4,    17,    10,    10,    17,    18,     3,     6,     5,    -1,
+       7,    15,    33,    34,     6,    11,    12,    13,    14,    -1,
+      17,    42,    11,    12,    13,    14,    -1,    16,    11,    12,
+      13,    14,    -1,    16,    11,    12,    13,    14,    -1,    16
 };
 
 /* YYSTOS[STATE-NUM] -- The symbol kind of the accessing symbol of
    state STATE-NUM.  */
 static const yytype_int8 yystos[] =
 {
-       0,    20,     0,     3,     5,     7,    18,    21,    22,    23,
+       0,    20,     0,     3,     5,     7,    17,    21,    22,    23,
       24,    25,    26,     8,     9,    15,    15,    20,    10,    10,
-       3,     4,    15,    27,    27,    27,    27,    17,    27,    11,
+       3,     4,    15,    27,    27,    27,    27,    18,    27,    11,
       12,    13,    14,    16,    16,    16,    27,    27,    27,    27,
       21,    21,     6,    21
 };
@@ -1116,138 +1117,195 @@ yyreduce:
   switch (yyn)
     {
   case 2: /* input: %empty  */
-#line 45 "parser.y"
-                  { (yyval.node) = NULL; }
-#line 1122 "parser.tab.c"
+#line 46 "parser.y"
+                            { (yyval.node) = NULL; }
+#line 1123 "parser.tab.c"
     break;
 
   case 3: /* input: input stmt  */
-#line 46 "parser.y"
-                  {
-                     if ((yyvsp[-1].node) == NULL)
-                         (yyval.node) = (yyvsp[0].node);
-                     else
-                         (yyval.node) = createNode("seq", (yyvsp[-1].node), (yyvsp[0].node));
-                     root = (yyval.node);
-                  }
-#line 1134 "parser.tab.c"
+#line 47 "parser.y"
+                            {
+            if ((yyvsp[-1].node) == NULL) {
+                (yyval.node) = (yyvsp[0].node);
+            } else {
+                Node* t = (yyvsp[-1].node);
+                while (t->sibling) t = t->sibling;
+                t->sibling = (yyvsp[0].node);
+                (yyval.node) = (yyvsp[-1].node);
+            }
+            root = (yyval.node);
+        }
+#line 1139 "parser.tab.c"
     break;
 
   case 4: /* stmt: ifstmt  */
-#line 57 "parser.y"
-                                 { (yyval.node) = (yyvsp[0].node); }
-#line 1140 "parser.tab.c"
+#line 61 "parser.y"
+                            { (yyval.node) = (yyvsp[0].node); }
+#line 1145 "parser.tab.c"
     break;
 
   case 5: /* stmt: block  */
-#line 58 "parser.y"
-                                 { (yyval.node) = (yyvsp[0].node); }
-#line 1146 "parser.tab.c"
+#line 62 "parser.y"
+                            { (yyval.node) = (yyvsp[0].node); }
+#line 1151 "parser.tab.c"
     break;
 
   case 6: /* stmt: whilestmt  */
-#line 59 "parser.y"
-                                 { (yyval.node) = (yyvsp[0].node); }
-#line 1152 "parser.tab.c"
+#line 63 "parser.y"
+                            { (yyval.node) = (yyvsp[0].node); }
+#line 1157 "parser.tab.c"
     break;
 
   case 7: /* stmt: assign ';'  */
-#line 60 "parser.y"
-                                 { (yyval.node) = (yyvsp[-1].node); }
-#line 1158 "parser.tab.c"
+#line 64 "parser.y"
+                            { (yyval.node) = (yyvsp[-1].node); }
+#line 1163 "parser.tab.c"
     break;
 
   case 8: /* stmt: incr ';'  */
-#line 61 "parser.y"
-                                 { (yyval.node) = (yyvsp[-1].node); }
-#line 1164 "parser.tab.c"
+#line 65 "parser.y"
+                            { (yyval.node) = (yyvsp[-1].node); }
+#line 1169 "parser.tab.c"
     break;
 
   case 9: /* assign: ID EQ expr  */
-#line 65 "parser.y"
-                                 { (yyval.node) = createNode("=", createNode((yyvsp[-2].id), NULL, NULL), (yyvsp[0].node)); }
-#line 1170 "parser.tab.c"
+#line 69 "parser.y"
+                            {
+            /* "=" -> child: ID -> expr */
+            Node* left = createNode((yyvsp[-2].id), NULL, NULL);
+            left->sibling = (yyvsp[0].node);
+            (yyval.node) = createNode("=", NULL, left);
+            free((yyvsp[-2].id)); /* liberiamo la stringa presa dal lexer (evitiamo leak duplicati) */
+        }
+#line 1181 "parser.tab.c"
     break;
 
   case 10: /* incr: ID PLUS_EQ expr  */
-#line 69 "parser.y"
-                                 { (yyval.node) = createNode("+=", createNode((yyvsp[-2].id), NULL, NULL), (yyvsp[0].node)); }
-#line 1176 "parser.tab.c"
+#line 79 "parser.y"
+                            {
+            Node* left = createNode((yyvsp[-2].id), NULL, NULL);
+            left->sibling = (yyvsp[0].node);
+            (yyval.node) = createNode("+=", NULL, left);
+            free((yyvsp[-2].id));
+        }
+#line 1192 "parser.tab.c"
     break;
 
   case 11: /* ifstmt: IF '(' expr ')' stmt  */
-#line 74 "parser.y"
-        { (yyval.node) = createNode("if", (yyvsp[-2].node), (yyvsp[0].node)); }
-#line 1182 "parser.tab.c"
+#line 88 "parser.y"
+                            {
+            Node* cond = (yyvsp[-2].node);
+            cond->sibling = (yyvsp[0].node);
+            (yyval.node) = createNode("if", NULL, cond);
+        }
+#line 1202 "parser.tab.c"
     break;
 
   case 12: /* ifstmt: IF '(' expr ')' stmt ELSE stmt  */
-#line 76 "parser.y"
-        { (yyval.node) = createNode("if-else", createNode("cond", (yyvsp[-4].node), NULL), createNode("branches", (yyvsp[-2].node), (yyvsp[0].node))); }
-#line 1188 "parser.tab.c"
+#line 93 "parser.y"
+                                     {
+            Node* cond = (yyvsp[-4].node);
+            Node* then_stmt = (yyvsp[-2].node);
+            Node* else_stmt = (yyvsp[0].node);
+            /* append then -> else */
+            Node* t = then_stmt;
+            while (t->sibling) t = t->sibling;
+            t->sibling = else_stmt;
+            cond->sibling = then_stmt;
+            (yyval.node) = createNode("if-else", NULL, cond);
+        }
+#line 1218 "parser.tab.c"
     break;
 
   case 13: /* whilestmt: WHILE '(' expr ')' stmt  */
-#line 81 "parser.y"
-        { (yyval.node) = createNode("while", (yyvsp[-2].node), (yyvsp[0].node)); }
-#line 1194 "parser.tab.c"
+#line 107 "parser.y"
+                              {
+            Node* cond = (yyvsp[-2].node);
+            cond->sibling = (yyvsp[0].node);
+            (yyval.node) = createNode("while", NULL, cond);
+        }
+#line 1228 "parser.tab.c"
     break;
 
   case 14: /* block: '{' input '}'  */
-#line 86 "parser.y"
-        {
+#line 115 "parser.y"
+                    {
             if ((yyvsp[-1].node))
-                (yyval.node) = createNode("block", (yyvsp[-1].node), NULL);
+                (yyval.node) = createNode("block", NULL, (yyvsp[-1].node));
             else
-                (yyval.node) = createNode("block", createNode("(empty)", NULL, NULL), NULL);
+                (yyval.node) = createNode("block", NULL, createNode("(empty)", NULL, NULL));
         }
-#line 1205 "parser.tab.c"
+#line 1239 "parser.tab.c"
     break;
 
   case 15: /* expr: NUM  */
-#line 96 "parser.y"
-                                 { char buf[32]; sprintf(buf, "%d", (yyvsp[0].num)); (yyval.node) = createNode(buf, NULL, NULL); }
-#line 1211 "parser.tab.c"
+#line 124 "parser.y"
+                            {
+            char buf[32];
+            sprintf(buf, "%d", (yyvsp[0].num));
+            (yyval.node) = createNode(buf, NULL, NULL);
+        }
+#line 1249 "parser.tab.c"
     break;
 
   case 16: /* expr: ID  */
-#line 97 "parser.y"
-                                 { (yyval.node) = createNode((yyvsp[0].id), NULL, NULL); }
-#line 1217 "parser.tab.c"
+#line 129 "parser.y"
+                            { (yyval.node) = createNode((yyvsp[0].id), NULL, NULL); free((yyvsp[0].id)); }
+#line 1255 "parser.tab.c"
     break;
 
   case 17: /* expr: expr '+' expr  */
-#line 98 "parser.y"
-                                 { (yyval.node) = createNode("+", (yyvsp[-2].node), (yyvsp[0].node)); }
-#line 1223 "parser.tab.c"
+#line 130 "parser.y"
+                            {
+            Node* left = (yyvsp[-2].node);
+            Node* right = (yyvsp[0].node);
+            left->sibling = right;
+            (yyval.node) = createNode("+", NULL, left);
+        }
+#line 1266 "parser.tab.c"
     break;
 
   case 18: /* expr: expr '-' expr  */
-#line 99 "parser.y"
-                                 { (yyval.node) = createNode("-", (yyvsp[-2].node), (yyvsp[0].node)); }
-#line 1229 "parser.tab.c"
+#line 136 "parser.y"
+                            {
+            Node* left = (yyvsp[-2].node);
+            Node* right = (yyvsp[0].node);
+            left->sibling = right;
+            (yyval.node) = createNode("-", NULL, left);
+        }
+#line 1277 "parser.tab.c"
     break;
 
   case 19: /* expr: expr '*' expr  */
-#line 100 "parser.y"
-                                 { (yyval.node) = createNode("*", (yyvsp[-2].node), (yyvsp[0].node)); }
-#line 1235 "parser.tab.c"
+#line 142 "parser.y"
+                            {
+            Node* left = (yyvsp[-2].node);
+            Node* right = (yyvsp[0].node);
+            left->sibling = right;
+            (yyval.node) = createNode("*", NULL, left);
+        }
+#line 1288 "parser.tab.c"
     break;
 
   case 20: /* expr: expr '/' expr  */
-#line 101 "parser.y"
-                                 { (yyval.node) = createNode("/", (yyvsp[-2].node), (yyvsp[0].node)); }
-#line 1241 "parser.tab.c"
+#line 148 "parser.y"
+                            {
+            Node* left = (yyvsp[-2].node);
+            Node* right = (yyvsp[0].node);
+            left->sibling = right;
+            (yyval.node) = createNode("/", NULL, left);
+        }
+#line 1299 "parser.tab.c"
     break;
 
   case 21: /* expr: '(' expr ')'  */
-#line 102 "parser.y"
-                                 { (yyval.node) = (yyvsp[-1].node); }
-#line 1247 "parser.tab.c"
+#line 154 "parser.y"
+                            { (yyval.node) = (yyvsp[-1].node); }
+#line 1305 "parser.tab.c"
     break;
 
 
-#line 1251 "parser.tab.c"
+#line 1309 "parser.tab.c"
 
       default: break;
     }
@@ -1440,39 +1498,36 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 105 "parser.y"
+#line 157 "parser.y"
 
 
 void yyerror(const char* s) {
     fprintf(stderr, "Errore sintattico: %s\n", s);
 }
 
-Node* createNode(const char* label, Node* left, Node* right) {
+Node* createNode(const char* label, Node* sibling, Node* child) {
     Node* n = (Node*)malloc(sizeof(Node));
     n->label = strdup(label);
-    n->left = left;
-    n->right = right;
+    n->sibling = sibling;
+    n->child = child;
     return n;
 }
 
 void printTree(Node* node, int indent) {
-    if (!node) {
+    for (Node* cur = node; cur != NULL; cur = cur->sibling) {
         for (int i = 0; i < indent; i++) printf("  ");
-        printf("(null)\n");
-        return;
-    }
-    for (int i = 0; i < indent; i++) printf("  ");
-    printf("%s\n", node->label);
-    if (node->left || node->right) {
-        printTree(node->left, indent + 1);
-        printTree(node->right, indent + 1);
+        printf("%s\n", cur->label);
+        if (cur->child) printTree(cur->child, indent + 1);
     }
 }
-
 
 int main() {
-    yyparse();
-    printf("\n--- Albero sintattico completo ---\n");
-    printTree(root, 0);
+    if (yyparse() == 0) {
+        printf("\n--- Albero sintattico completo ---\n");
+        printTree(root, 0);
+    } else {
+        fprintf(stderr, "Parsing fallito.\n");
+    }
     return 0;
 }
+
